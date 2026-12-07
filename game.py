@@ -42,28 +42,31 @@ def save_players(players):
 
 
 def login_or_register():
-    """Log the user in, or register them if they are new. Returns the player dict."""
+    """Log the user in, or register them if they are new.
+
+    Returns the player dict, or None if the password was wrong.
+    """
     players = load_players()
     while True:
-        username = input("نام کاربری: ").strip()
+        username = input("Username: ").strip()
         if username:
             break
-    password = input("رمز عبور: ").strip()
+    password = input("Password: ").strip()
     hashed = hash_password(password)
 
     for p in players:
         if p["username"] == username:
             if p["password"] == hashed:
-                print(f"\nخوش برگشتی {username}!")
+                print(f"\nWelcome back, {username}!")
                 return p
-            print("رمز اشتباه است.")
+            print("Wrong password.")
             return None
 
     # New user
     player = {"username": username, "password": hashed, "level": "1"}
     players.append(player)
     save_players(players)
-    print(f"\nثبت‌نام انجام شد. خوش آمدی {username}! بازی از مرحله اول شروع می‌شود.")
+    print(f"\nRegistered successfully. Welcome, {username}! The game starts at level 1.")
     return player
 
 
@@ -79,25 +82,25 @@ def update_progress(player, new_level):
 def play_level(level):
     """Play one level. Returns True if the player won, False if they quit."""
     secret = random.randint(level["min"], level["max"])
-    print(f"\n--- مرحله {level['level']}: {level['name']} ---")
-    print(f"عددی بین {level['min']} تا {level['max']} حدس بزن (برای خروج q بزن). "
-          f"امتیاز مرحله: {level['score']}")
+    print(f"\n--- Level {level['level']}: {level['name']} ---")
+    print(f"Guess a number between {level['min']} and {level['max']} "
+          f"(type q to quit). Level score: {level['score']}")
     attempts = 0
     while True:
-        text = input("حدس تو: ").strip()
+        text = input("Your guess: ").strip()
         if text.lower() == "q":
             return False
         if not text.lstrip("-").isdigit():
-            print("لطفاً یک عدد وارد کن.")
+            print("Please enter a number.")
             continue
         guess = int(text)
         attempts += 1
         if guess < secret:
-            print("بیشتر!")
+            print("Higher!")
         elif guess > secret:
-            print("کمتر!")
+            print("Lower!")
         else:
-            print(f"آفرین! بعد از {attempts} حدس درست گفتی. +{level['score']} امتیاز")
+            print(f"Well done! You got it in {attempts} guesses. +{level['score']} points")
             return True
 
 
@@ -111,7 +114,7 @@ def main():
     current = int(player["level"])
 
     if current > len(levels):
-        again = input("همه مرحله‌ها را تمام کرده‌ای! از اول شروع کنیم؟ (y/n): ").lower()
+        again = input("You have finished all levels! Start over? (y/n): ").lower()
         if again != "y":
             return
         current = 1
@@ -120,15 +123,15 @@ def main():
     while current <= len(levels):
         level = levels[current - 1]
         if not play_level(level):
-            print(f"\nپیشرفتت ذخیره شد؛ دفعه بعد از مرحله {current} ادامه می‌دهی.")
+            print(f"\nProgress saved. Next time you will continue from level {current}.")
             break
         total += level["score"]
         current += 1
         update_progress(player, current)
     else:
-        print("\nتبریک! همه مرحله‌ها را تمام کردی.")
+        print("\nCongratulations! You finished all levels.")
 
-    print(f"امتیاز این نشست: {total}")
+    print(f"Score this session: {total}")
 
 
 if __name__ == "__main__":
