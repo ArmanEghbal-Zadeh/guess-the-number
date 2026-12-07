@@ -42,7 +42,7 @@ def save_players(players):
 
 
 def login_or_register():
-    """کاربر را وارد می‌کند؛ اگر وجود نداشت ثبت‌نام می‌کند. دیکشنری بازیکن را برمی‌گرداند."""
+    """Log the user in, or register them if they are new. Returns the player dict."""
     players = load_players()
     while True:
         username = input("نام کاربری: ").strip()
@@ -59,7 +59,7 @@ def login_or_register():
             print("رمز اشتباه است.")
             return None
 
-    # کاربر جدید
+    # New user
     player = {"username": username, "password": hashed, "level": "1"}
     players.append(player)
     save_players(players)
@@ -77,7 +77,7 @@ def update_progress(player, new_level):
 
 
 def play_level(level):
-    """یک مرحله را بازی می‌کند. True اگر برنده شد، False اگر خارج شد."""
+    """Play one level. Returns True if the player won, False if they quit."""
     secret = random.randint(level["min"], level["max"])
     print(f"\n--- مرحله {level['level']}: {level['name']} ---")
     print(f"عددی بین {level['min']} تا {level['max']} حدس بزن (برای خروج q بزن). "
