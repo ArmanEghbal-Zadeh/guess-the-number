@@ -14,7 +14,8 @@ def hash_password(password):
 
 
 def load_levels():
-    with open(LEVELS_FILE, newline="", encoding="utf-8") as f:
+    # utf-8-sig also handles files saved by Excel (which adds a BOM)
+    with open(LEVELS_FILE, newline="", encoding="utf-8-sig") as f:
         levels = []
         for row in csv.DictReader(f):
             levels.append({
@@ -30,7 +31,7 @@ def load_levels():
 def load_players():
     if not os.path.exists(PLAYERS_FILE):
         return []
-    with open(PLAYERS_FILE, newline="", encoding="utf-8") as f:
+    with open(PLAYERS_FILE, newline="", encoding="utf-8-sig") as f:
         return list(csv.DictReader(f))
 
 
@@ -51,7 +52,11 @@ def login_or_register():
         username = input("Username: ").strip()
         if username:
             break
-    password = input("Password: ").strip()
+    while True:
+        password = input("Password: ").strip()
+        if password:
+            break
+        print("Password cannot be empty.")
     hashed = hash_password(password)
 
     for p in players:
@@ -90,10 +95,14 @@ def play_level(level):
         text = input("Your guess: ").strip()
         if text.lower() == "q":
             return False
-        if not text.lstrip("-").isdigit():
-            print("Please enter a number.")
+        try:
+            guess = int(text)
+        except ValueError:
+            print("Please enter a whole number.")
             continue
-        guess = int(text)
+        if not level["min"] <= guess <= level["max"]:
+            print(f"Out of range. Pick a number between {level['min']} and {level['max']}.")
+            continue
         attempts += 1
         if guess < secret:
             print("Higher!")
@@ -104,6 +113,14 @@ def play_level(level):
             return True
 
 
+def get_saved_level(player):
+    """Read the saved level, falling back to 1 if the value is missing or invalid."""
+    try:
+        return max(1, int(player["level"]))
+    except (TypeError, ValueError):
+        return 1
+
+
 def main():
     levels = load_levels()
     player = None
@@ -111,7 +128,7 @@ def main():
         player = login_or_register()
 
     total = 0
-    current = int(player["level"])
+    current = get_saved_level(player)
 
     if current > len(levels):
         again = input("You have finished all levels! Start over? (y/n): ").lower()
@@ -135,4 +152,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        print("\nGoodbye! Your progress is saved.")
